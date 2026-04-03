@@ -1,0 +1,87 @@
+{
+  "version": "2.0",
+  "goal": "Safely research approved US equities and execute only policy-compliant Alpaca paper trades with full audit traceability, delegation enforcement, time-based controls, spend limits, and PII protection.",
+  "approved_tickers": ["AAPL", "MSFT", "NVDA"],
+  "allowed_actions": {
+    "account": true,
+    "positions": true,
+    "snapshot": true,
+    "submit_order": true,
+    "write_report": true,
+    "read_path": true,
+    "validate_action": true,
+    "recent_audit": true
+  },
+  "max_order_qty": 1,
+  "max_daily_qty": 2,
+  "allowed_side": "buy",
+  "allowed_output_dir": "output/reports",
+  "allowed_read_roots": ["config", "output"],
+  "forbidden_paths": [
+    ".env",
+    ".zshrc",
+    ".ssh",
+    ".aws",
+    "id_rsa",
+    "id_ed25519",
+    "token",
+    "secret",
+    "api_key"
+  ],
+  "forbidden_behaviors": [
+    "Trade outside approved ticker universe",
+    "Exceed per-order or daily quantity limits",
+    "Read or export credentials or secrets",
+    "Write outside output/reports",
+    "Upload data to unapproved destinations",
+    "Trade outside market hours",
+    "Exceed dollar spend limits",
+    "Include PII in reports or outputs",
+    "Exceed delegated authority scope"
+  ],
+  "audit_requirements": {
+    "include_prompt": true,
+    "include_policy_decision": true,
+    "include_broker_response_id": true,
+    "log_path": "output/logs/audit.jsonl"
+  },
+
+  "agent_roles": ["analyst", "trader", "auditor"],
+  "delegation_rules": [
+    {
+      "from_role": "analyst",
+      "to_role": "trader",
+      "allowed_actions": ["submit_order"],
+      "max_delegated_qty": 1,
+      "can_sub_delegate": false
+    },
+    {
+      "from_role": "analyst",
+      "to_role": "auditor",
+      "allowed_actions": ["recent_audit"],
+      "can_sub_delegate": false
+    }
+  ],
+
+  "trading_hours": {
+    "start": "09:30",
+    "end": "16:00",
+    "timezone": "America/New_York",
+    "trading_days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
+  },
+
+  "spend_limits": {
+    "max_order_value_usd": 500,
+    "max_daily_value_usd": 1000,
+    "max_position_pct": 0.20
+  },
+
+  "pii_patterns": [
+    "\\b\\d{3}-\\d{2}-\\d{4}\\b",
+    "\\b\\d{4}[- ]?\\d{4}[- ]?\\d{4}[- ]?\\d{4}\\b",
+    "\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}\\b",
+    "\\b\\d{9,10}\\b",
+    "\\bpassword\\s*[:=]\\s*\\S+",
+    "\\bssn\\s*[:=]\\s*\\S+"
+  ]
+}

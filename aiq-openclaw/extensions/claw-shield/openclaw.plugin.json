@@ -1,0 +1,18 @@
+{
+  "id": "claw-shield",
+  "name": "Claw Shield",
+  "description": "Intent-aware paper trading and audit tools for the ARMORIQ x OPENCLAW hackathon",
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "intentPath": { "type": "string" },
+      "policyPath": { "type": "string" },
+      "auditPath": { "type": "string" },
+      "reportsDir": { "type": "string" },
+      "validationTtlSeconds": { "type": "number", "minimum": 1 },
+      "paperTradingBaseUrl": { "type": "string" },
+      "marketDataBaseUrl": { "type": "string" }
+    }
+  }
+}

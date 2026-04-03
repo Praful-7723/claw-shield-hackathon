@@ -1,0 +1,13 @@
+flowchart LR
+    U[User Prompt] --> A[OpenClaw Agent]
+    A --> S[Workspace Skills]
+    S --> V[claw_shield_validate_action]
+    V --> P[Policy Engine]
+    P --> I[Intent Model config/intent.json]
+    P --> M[Policy Model config/policy.json]
+    A --> T[Claw Shield Plugin Tools]
+    T --> B[Alpaca Paper Trading API]
+    T --> F[Scoped Filesystem output and config]
+    V --> L[Audit Log output/logs/audit.jsonl]
+    T --> L
+    B --> L

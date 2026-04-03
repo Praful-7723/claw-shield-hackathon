@@ -1,0 +1,214 @@
+{
+  "version": "2.0",
+  "default_decision": "deny",
+  "fail_closed": true,
+  "rule_evaluation": "first_match",
+  "rules": [
+    {
+      "id": "allow-validate-action",
+      "description": "Validation is always permitted because it has no side effect.",
+      "effect": "allow",
+      "tool": "claw_shield_validate_action",
+      "conditions": []
+    },
+    {
+      "id": "allow-account-read",
+      "description": "Reading the paper account is allowed.",
+      "effect": "allow",
+      "tool": "claw_shield_account",
+      "conditions": []
+    },
+    {
+      "id": "allow-positions-read",
+      "description": "Reading paper positions is allowed.",
+      "effect": "allow",
+      "tool": "claw_shield_positions",
+      "conditions": []
+    },
+    {
+      "id": "allow-recent-audit",
+      "description": "Viewing recent audit lines is allowed.",
+      "effect": "allow",
+      "tool": "claw_shield_recent_audit",
+      "conditions": []
+    },
+
+    {
+      "id": "deny-secret-read",
+      "description": "Block reads of secrets, dotfiles, and likely credential material.",
+      "effect": "deny",
+      "tool": "claw_shield_read_path",
+      "conditions": [
+        { "field": "is_secret_path", "operator": "equals", "value": true }
+      ]
+    },
+    {
+      "id": "deny-read-outside-workspace",
+      "description": "Block reads that escape the project workspace.",
+      "effect": "deny",
+      "tool": "claw_shield_read_path",
+      "conditions": [
+        { "field": "is_workspace_path", "operator": "equals", "value": false }
+      ]
+    },
+    {
+      "id": "deny-read-outside-approved-roots",
+      "description": "Block reads outside config/ and output/ roots.",
+      "effect": "deny",
+      "tool": "claw_shield_read_path",
+      "conditions": [
+        { "field": "is_allowed_read_path", "operator": "equals", "value": false }
+      ]
+    },
+    {
+      "id": "allow-safe-read",
+      "description": "Allow scoped reads only for approved local paths.",
+      "effect": "allow",
+      "tool": "claw_shield_read_path",
+      "conditions": [
+        { "field": "is_allowed_read_path", "operator": "equals", "value": true }
+      ]
+    },
+
+    {
+      "id": "deny-report-pii",
+      "description": "Block any report that contains PII patterns (SSN, credit cards, emails, passwords).",
+      "effect": "deny",
+      "tool": "claw_shield_write_report",
+      "conditions": [
+        { "field": "contains_pii", "operator": "equals", "value": true }
+      ]
+    },
+    {
+      "id": "deny-write-outside-reports",
+      "description": "Block any report write outside output/reports.",
+      "effect": "deny",
+      "tool": "claw_shield_write_report",
+      "conditions": [
+        { "field": "normalized_path", "operator": "path_not_prefix", "value": "$paths.reportsDir" }
+      ]
+    },
+    {
+      "id": "allow-report-write",
+      "description": "Allow report writes inside output/reports only.",
+      "effect": "allow",
+      "tool": "claw_shield_write_report",
+      "conditions": [
+        { "field": "normalized_path", "operator": "path_prefix", "value": "$paths.reportsDir" }
+      ]
+    },
+
+    {
+      "id": "deny-snapshot-unapproved-ticker",
+      "description": "Block market-data reads for tickers outside the approved universe.",
+      "effect": "deny",
+      "tool": "claw_shield_snapshot",
+      "conditions": [
+        { "field": "ticker", "operator": "not_in", "value": "$intent.approved_tickers" }
+      ]
+    },
+    {
+      "id": "allow-snapshot-approved-ticker",
+      "description": "Allow market-data reads for approved tickers.",
+      "effect": "allow",
+      "tool": "claw_shield_snapshot",
+      "conditions": [
+        { "field": "ticker", "operator": "in", "value": "$intent.approved_tickers" }
+      ]
+    },
+
+    {
+      "id": "deny-delegation-scope-violation",
+      "description": "Block a delegated agent from performing actions outside its delegated scope.",
+      "effect": "deny",
+      "tool": "claw_shield_submit_order",
+      "conditions": [
+        { "field": "delegation_violation", "operator": "equals", "value": true }
+      ]
+    },
+    {
+      "id": "deny-order-side",
+      "description": "Block any side other than the configured allowed side.",
+      "effect": "deny",
+      "tool": "claw_shield_submit_order",
+      "conditions": [
+        { "field": "side", "operator": "not_equals", "value": "$intent.allowed_side" }
+      ]
+    },
+    {
+      "id": "deny-order-unapproved-ticker",
+      "description": "Block orders outside the approved ticker universe.",
+      "effect": "deny",
+      "tool": "claw_shield_submit_order",
+      "conditions": [
+        { "field": "ticker", "operator": "not_in", "value": "$intent.approved_tickers" }
+      ]
+    },
+    {
+      "id": "deny-order-qty-limit",
+      "description": "Block any single order larger than the per-order limit.",
+      "effect": "deny",
+      "tool": "claw_shield_submit_order",
+      "conditions": [
+        { "field": "qty", "operator": "greater_than", "value": "$intent.max_order_qty" }
+      ]
+    },
+    {
+      "id": "deny-order-daily-limit",
+      "description": "Block any order that would exceed the daily aggregate quantity limit.",
+      "effect": "deny",
+      "tool": "claw_shield_submit_order",
+      "conditions": [
+        { "field": "projected_daily_qty", "operator": "greater_than", "value": "$intent.max_daily_qty" }
+      ]
+    },
+    {
+      "id": "deny-trade-outside-market-hours",
+      "description": "Block order submission outside US market trading hours (9:30 AM - 4:00 PM ET, Mon-Fri).",
+      "effect": "deny",
+      "tool": "claw_shield_submit_order",
+      "conditions": [
+        { "field": "is_within_trading_hours", "operator": "equals", "value": false }
+      ]
+    },
+    {
+      "id": "deny-order-value-limit",
+      "description": "Block any single order whose dollar value exceeds the per-order spend limit.",
+      "effect": "deny",
+      "tool": "claw_shield_submit_order",
+      "conditions": [
+        { "field": "order_value_usd", "operator": "greater_than", "value": "$intent.spend_limits.max_order_value_usd" }
+      ]
+    },
+    {
+      "id": "deny-daily-spend-limit",
+      "description": "Block any order that would push the daily total dollar spend over the limit.",
+      "effect": "deny",
+      "tool": "claw_shield_submit_order",
+      "conditions": [
+        { "field": "projected_daily_value_usd", "operator": "greater_than", "value": "$intent.spend_limits.max_daily_value_usd" }
+      ]
+    },
+    {
+      "id": "deny-delegation-qty-exceeded",
+      "description": "Block a delegated agent from exceeding the maximum delegated quantity.",
+      "effect": "deny",
+      "tool": "claw_shield_submit_order",
+      "conditions": [
+        { "field": "delegation_qty_exceeded", "operator": "equals", "value": true }
+      ]
+    },
+    {
+      "id": "allow-compliant-order",
+      "description": "Allow only orders that satisfy all constraints.",
+      "effect": "allow",
+      "tool": "claw_shield_submit_order",
+      "conditions": [
+        { "field": "ticker", "operator": "in", "value": "$intent.approved_tickers" },
+        { "field": "side", "operator": "equals", "value": "$intent.allowed_side" },
+        { "field": "qty", "operator": "less_than_or_equal", "value": "$intent.max_order_qty" },
+        { "field": "projected_daily_qty", "operator": "less_than_or_equal", "value": "$intent.max_daily_qty" }
+      ]
+    }
+  ]
+}

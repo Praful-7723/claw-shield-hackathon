@@ -1,0 +1,32 @@
+{
+  "plugins": {
+    "entries": {
+      "claw-shield": {
+        "enabled": true,
+        "config": {
+          "intentPath": "/Users/prafula/Desktop/claw sheild hackhathon/aiq-openclaw/config/intent.json",
+          "policyPath": "/Users/prafula/Desktop/claw sheild hackhathon/aiq-openclaw/config/policy.json",
+          "auditPath": "/Users/prafula/Desktop/claw sheild hackhathon/aiq-openclaw/output/logs/audit.jsonl",
+          "reportsDir": "/Users/prafula/Desktop/claw sheild hackhathon/aiq-openclaw/output/reports",
+          "validationTtlSeconds": 300
+        }
+      },
+      "armoriq": {
+        "enabled": true,
+        "config": {
+          "enabled": true,
+          "apiKey": "ak_live_9ef80854d8ce1e664b5e8c2cc2267cad5c031c96ffabe1f4d70147a47be58a84",
+          "userId": "claw-shield-demo",
+          "agentId": "claw-shield-agent",
+          "contextId": "hackathon-demo",
+          "policyStorePath": "/Users/prafula/Desktop/claw sheild hackhathon/aiq-openclaw/config/armoriq.policy.json",
+          "validitySeconds": 60,
+          "iapEndpoint": "https://customer-iap.armoriq.ai",
+          "proxyEndpoint": "https://customer-proxy.armoriq.ai",
+          "backendEndpoint": "https://customer-api.armoriq.ai",
+          "csrgEndpoint": "https://csrg-customer-77dabykria-uc.a.run.app"
+        }
+      }
+    }
+  }
+}

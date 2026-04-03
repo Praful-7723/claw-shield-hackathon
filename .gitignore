@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+.build/
+dist/
+out/
+build/
+
+# Environments
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+
+# IDEs and OS files
+.DS_Store
+.idea/
+.vscode/
+
+# Archives
+*.zip
+*.tar
+*.tar.gz

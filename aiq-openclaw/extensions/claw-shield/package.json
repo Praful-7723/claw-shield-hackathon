@@ -1,0 +1,14 @@
+{
+  "name": "@openclaw/claw-shield",
+  "version": "0.0.1",
+  "description": "Intent-aware paper trading plugin for hackathon demos",
+  "type": "module",
+  "devDependencies": {
+    "openclaw": "workspace:*"
+  },
+  "openclaw": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}

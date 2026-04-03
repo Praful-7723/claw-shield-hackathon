@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "updatedAt": "2026-03-31T00:00:00.000Z",
+  "updatedBy": "claw-shield",
+  "policy": {
+    "rules": [
+      {
+        "id": "deny-sensitive-read-paths",
+        "action": "deny",
+        "tool": "claw_shield_read_path",
+        "params": {
+          "path": ".env"
+        }
+      }
+    ]
+  },
+  "history": []
+}
